@@ -6,7 +6,7 @@ Aplicação Flask para demonstração de cifras
 from flask import Flask, render_template, request, jsonify
 from caesar_cipher import CaesarCipher
 from vigenere_cipher import VigenereCipher
-## Removido: from rsa_cipher import RSACipher
+from rsa_cipher import RSACipher
 from otp_cipher import OTPCipher
 from hill_cipher import HillCipher
 
@@ -230,11 +230,65 @@ def hill_criptografar():
         texto = data.get('texto', '')
         chave = data.get('chave', '')
         
+        # Registrar posições de espaços e tamanho original para permitir reconstrução
+        espacos = [i for i, ch in enumerate(texto) if ch == ' ']
+        original_length = len(texto)
+
         resultado = hill.criptografar(texto, chave)
-        
+
+        # Anexar metadados para permitir reconstrução de espaços na descriptografia
+        resultado['espacos'] = espacos
+        resultado['original_length'] = original_length
+
         return jsonify({
             'sucesso': True,
             'resultado': resultado
+        })
+    except Exception as e:
+        return jsonify({
+            'sucesso': False,
+            'erro': str(e)
+        }), 400
+
+
+@app.route('/api/hill/validar-chave', methods=['POST'])
+def hill_validar_chave():
+    """Valida se a chave da Cifra de Hill gera uma matriz invertível modulo 26"""
+    try:
+        data = request.get_json()
+        chave = data.get('chave', '')
+
+        if not chave:
+            return jsonify({
+                'sucesso': False,
+                'invertivel': False,
+                'erro': 'Chave vazia'
+            }), 400
+
+        tamanho = 2 if len(chave) <= 4 else 3
+        matriz = hill._chave_para_matriz(chave, tamanho)
+
+        det = hill._determinante_mod(matriz)
+        det_inv = hill._inverso_modular(det, hill.n)
+
+        if det == 0:
+            return jsonify({
+                'sucesso': True,
+                'invertivel': False,
+                'erro': 'Determinante 0 (não invertível)'
+            })
+
+        if det_inv is None:
+            return jsonify({
+                'sucesso': True,
+                'invertivel': False,
+                'erro': f'Determinante {det} não tem inverso modular em mod {hill.n}'
+            })
+
+        return jsonify({
+            'sucesso': True,
+            'invertivel': True,
+            'determinante': det
         })
     except Exception as e:
         return jsonify({
@@ -251,7 +305,36 @@ def hill_descriptografar():
         chave = data.get('chave', '')
         
         resultado = hill.descriptografar(texto_cifrado, chave)
-        
+
+        # Se o cliente fornecer metadados de espaços, reconstruir o texto com espaços
+        espacos = data.get('espacos')
+        original_length = data.get('original_length')
+
+        if isinstance(resultado, dict) and resultado.get('sucesso') is True and espacos and original_length:
+            # texto_original é a string sem espaços; reconstruir inserindo espaços nas posições originais
+            letras = list(resultado.get('texto_original', ''))
+            reconstruido = []
+            li = 0
+            for i in range(original_length):
+                if i in espacos:
+                    reconstruido.append(' ')
+                else:
+                    if li < len(letras):
+                        reconstruido.append(letras[li])
+                        li += 1
+                    else:
+                        # Se faltar letra devido a padding, inserir vazio
+                        reconstruido.append('')
+
+            resultado['texto_original_com_espacos'] = ''.join(reconstruido)
+
+        # O método `descriptografar` pode retornar um dict com 'sucesso': False e 'erro'.
+        if isinstance(resultado, dict) and resultado.get('sucesso') is False:
+            return jsonify({
+                'sucesso': False,
+                'erro': resultado.get('erro', 'Erro desconhecido ao descriptografar')
+            }), 400
+
         return jsonify({
             'sucesso': True,
             'resultado': resultado

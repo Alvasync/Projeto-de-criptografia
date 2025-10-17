@@ -21,6 +21,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
+            // Validar chave antes de criptografar
+            const valida = await fetch('/api/hill/validar-chave', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chave: chave })
+            });
+
+            const validaData = await valida.json();
+            if (!validaData.sucesso || !validaData.invertivel) {
+                mostrarAlerta('Chave inválida: ' + (validaData.erro || 'não invertível'), 'warning', 'resultadoCriptografar');
+                return;
+            }
+
             mostrarCarregando('resultadoCriptografar');
 
             const response = await fetch('/api/hill/criptografar', {
@@ -38,6 +51,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (data.sucesso) {
                 const resultado = data.resultado;
+                // Save metadata to localStorage so we can reconstruct spaces on decrypt
+                try {
+                    if (resultado.texto_cifrado && data.resultado.espacos !== undefined && data.resultado.original_length !== undefined) {
+                        const key = 'hill_meta_' + resultado.texto_cifrado;
+                        const meta = { espacos: data.resultado.espacos, original_length: data.resultado.original_length };
+                        localStorage.setItem(key, JSON.stringify(meta));
+                    }
+                } catch (e) {
+                    // ignore storage errors
+                }
                 let html = '<div class="alert alert-success">';
                 html += '<h5><i class="fas fa-check-circle"></i> Texto Criptografado!</h5>';
                 html += `<p><strong>Texto Original:</strong> ${resultado.texto_original}</p>`;
@@ -115,17 +138,42 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
+            // Validar chave antes de descriptografar
+            const valida = await fetch('/api/hill/validar-chave', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chave: chave })
+            });
+
+            const validaData = await valida.json();
+            if (!validaData.sucesso || !validaData.invertivel) {
+                mostrarAlerta('Chave inválida: ' + (validaData.erro || 'não invertível'), 'warning', 'resultadoDescriptografar');
+                return;
+            }
+
             mostrarCarregando('resultadoDescriptografar');
+
+            // Attach metadata (if available from a previous encryption) so server can reconstruct spaces
+            let body = { texto_cifrado: textoCifrado, chave: chave };
+            try {
+                const meta = localStorage.getItem('hill_meta_' + textoCifrado);
+                if (meta) {
+                    const parsed = JSON.parse(meta);
+                    if (parsed && parsed.espacos !== undefined && parsed.original_length !== undefined) {
+                        body.espacos = parsed.espacos;
+                        body.original_length = parsed.original_length;
+                    }
+                }
+            } catch (e) {
+                // ignore
+            }
 
             const response = await fetch('/api/hill/descriptografar', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    texto_cifrado: textoCifrado,
-                    chave: chave
-                })
+                body: JSON.stringify(body)
             });
 
             const data = await response.json();
@@ -148,7 +196,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 html += '</code>';
                 html += '</div>';
 
-                html += `<h4 class="text-center mt-4">Texto Original: <span class="text-primary">${resultado.texto_descriptografado}</span></h4>`;
+                // Prefer reconstructed spaced text if available
+                const textoExibicao = resultado.texto_original_com_espacos || resultado.texto_original || '';
+                html += `<h4 class="text-center mt-4">Texto Original: <span class="text-primary">${textoExibicao}</span></h4>`;
                 html += '</div>';
 
                 document.getElementById('resultadoDescriptografar').innerHTML = html;
