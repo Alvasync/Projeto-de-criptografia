@@ -1,0 +1,24 @@
+# Dependências do Sistema Web de Criptografia
+
+# Framework Web
+Flask==3.0.0
+
+# Bibliotecas padrão utilizadas (não precisam ser instaladas):
+# - random (para geração de números primos no RSA)
+# - math (para cálculos matemáticos no RSA)
+# - os (para limpar tela no programa principal)
+
+# Versão mínima do Python requerida: 3.6+
+
+# Para instalar as dependências:
+# pip install -r requirements.txt
+
+# Para verificar sua versão do Python:
+# python --version
+
+# Para executar o sistema WEB:
+# python app.py
+# Então acesse: http://localhost:5000
+
+# Para executar o programa de console:
+# python main.py

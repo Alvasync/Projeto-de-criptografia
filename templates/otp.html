@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP - One Time Pad</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt"></i> CriptoWeb
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Início</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cesar">César</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vigenere">Vigenère</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/otp">OTP</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/hill">Hill</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-key"></i> One Time Pad (OTP)
+            </h1>
+            <p class="lead">
+                A cifra mais segura - inquebrável quando usada corretamente! <br>
+                Usa XOR binário para combinar texto com uma chave aleatória.
+            </p>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card cipher-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-info-circle"></i> Como Funciona?
+                        </h3>
+                        <p class="card-text">
+                            O OTP (One Time Pad) é teoricamente inquebrável! Funciona assim:
+                        </p>
+                        <ol>
+                            <li><strong>Chave Aleatória:</strong> Gera uma chave aleatória do mesmo tamanho do texto</li>
+                            <li><strong>Conversão para Binário:</strong> Converte texto e chave para números binários</li>
+                            <li><strong>Operação XOR:</strong> Aplica XOR bit a bit entre texto e chave</li>
+                            <li><strong>Resultado:</strong> Obtém o texto cifrado em decimal e binário</li>
+                        </ol>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Importante:</strong> A chave deve ser usada apenas uma vez e deve ser verdadeiramente aleatória!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-5 mb-4">
+                <div class="card cipher-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-lock"></i> Criptografar
+                        </h3>
+                        <form id="formCriptografar">
+                            <div class="mb-3">
+                                <label for="textoPlano" class="form-label">Texto Original</label>
+                                <textarea class="form-control" id="textoPlano" rows="3" placeholder="Digite o texto para criptografar"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="chave" class="form-label">Chave (deixe vazio para gerar automaticamente)</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="chave" placeholder="Chave aleatória">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnGerarChave">
+                                        <i class="fas fa-dice"></i> Gerar Chave
+                                    </button>
+                                </div>
+                                <small class="form-text text-muted">A chave deve ter o mesmo tamanho do texto</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-lock"></i> Criptografar
+                            </button>
+                        </form>
+                        <div id="resultadoCriptografar" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 mb-4">
+                <div class="card cipher-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-unlock"></i> Descriptografar
+                        </h3>
+                        <form id="formDescriptografar">
+                            <div class="mb-3">
+                                <label for="textoCifradoDecimal" class="form-label">Texto Cifrado (Decimal)</label>
+                                <textarea class="form-control" id="textoCifradoDecimal" rows="3" placeholder="Ex: 100, 123, 19, 112, 120"></textarea>
+                                <small class="form-text text-muted">Cole os números decimais separados por vírgula ou espaço</small>
+                            </div>
+                            <div class="mb-3">
+                                <label for="chaveDescriptografar" class="form-label">Chave Usada</label>
+                                <input type="text" class="form-control" id="chaveDescriptografar" placeholder="Use a mesma chave da criptografia">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-unlock"></i> Descriptografar
+                            </button>
+                        </form>
+                        <div id="resultadoDescriptografar" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card cipher-card">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-graduation-cap"></i> Exemplo Prático
+                        </h3>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Etapa</th>
+                                        <th>Texto: "H"</th>
+                                        <th>Chave: "X"</th>
+                                        <th>Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>1. ASCII</strong></td>
+                                        <td>72</td>
+                                        <td>88</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>2. Binário</strong></td>
+                                        <td>01001000</td>
+                                        <td>01011000</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>3. XOR</strong></td>
+                                        <td colspan="2">01001000 ⊕ 01011000</td>
+                                        <td>00010000</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>4. Decimal</strong></td>
+                                        <td colspan="2">-</td>
+                                        <td>16</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-lightbulb"></i>
+                            <strong>Dica:</strong> O XOR é reversível - se você aplicar XOR duas vezes com a mesma chave, recupera o texto original!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                <i class="fas fa-shield-alt"></i> Sistema de Criptografia Web - 2024
+            </p>
+            <p class="text-muted">Desenvolvido para fins educacionais</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/otp.js') }}"></script>
+</body>
+</html>

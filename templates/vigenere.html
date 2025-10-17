@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cifra de Vigenère - Sistema de Criptografia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-lock"></i> Sistema de Criptografia
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Início</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cesar">César</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/vigenere">Vigenère</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/otp">OTP</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/hill">Hill</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="page-header text-center mb-5">
+                    <h1><i class="fas fa-key"></i> Cifra de Vigenère</h1>
+                    <p class="lead">Cifra polialfabética que usa palavra-chave (1553)</p>
+                    <span class="badge bg-warning text-dark">Segurança: Média ⭐⭐⭐</span>
+                </div>
+
+                <!-- Info Card -->
+                <div class="card mb-4 info-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-info-circle"></i> Como Funciona</h5>
+                        <p class="card-text">
+                            Usa uma palavra-chave para criar múltiplas substituições. Cada letra da chave 
+                            determina o deslocamento para a letra correspondente no texto. Foi considerada 
+                            "indecifrável" por séculos!
+                        </p>
+                        <p class="mb-0"><strong>Exemplo:</strong> "HELLO" com chave "KEY" = "RIJVS"</p>
+                    </div>
+                </div>
+
+                <!-- Criptografar -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-lock"></i> Criptografar</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="textoOriginalVig" class="form-label">Texto Original:</label>
+                            <textarea class="form-control" id="textoOriginalVig" rows="3" placeholder="Digite seu texto aqui..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="chaveEncryptVig" class="form-label">Palavra-chave:</label>
+                            <input type="text" class="form-control" id="chaveEncryptVig" value="SECRET" placeholder="Digite a palavra-chave">
+                            <small class="text-muted">Use apenas letras A-Z</small>
+                        </div>
+                        <button class="btn btn-primary" onclick="criptografarVigenere()">
+                            <i class="fas fa-lock"></i> Criptografar
+                        </button>
+                        <div id="resultadoCriptoVig" class="mt-3"></div>
+                    </div>
+                </div>
+
+                <!-- Descriptografar -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-unlock"></i> Descriptografar</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="textoCifradoVig" class="form-label">Texto Cifrado:</label>
+                            <textarea class="form-control" id="textoCifradoVig" rows="3" placeholder="Digite o texto cifrado..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="chaveDecryptVig" class="form-label">Palavra-chave:</label>
+                            <input type="text" class="form-control" id="chaveDecryptVig" value="SECRET" placeholder="Digite a palavra-chave">
+                        </div>
+                        <button class="btn btn-success" onclick="descriptografarVigenere()">
+                            <i class="fas fa-unlock"></i> Descriptografar
+                        </button>
+                        <div id="resultadoDecriptoVig" class="mt-3"></div>
+                    </div>
+                </div>
+
+                <!-- Vantagens -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Por que é mais segura que César?</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li><strong>Múltiplas substituições:</strong> A mesma letra pode ter cifras diferentes</li>
+                            <li><strong>Chave variável:</strong> A palavra-chave pode ter qualquer tamanho</li>
+                            <li><strong>Análise difícil:</strong> Resiste à análise de frequência simples</li>
+                            <li><strong>Histórico:</strong> Foi considerada indecifrável por 300 anos!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                <i class="fas fa-graduation-cap"></i> Projeto de Introdução à Criptografia - 2025
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/vigenere.js') }}"></script>
+</body>
+</html>

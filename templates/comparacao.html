@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparação de Cifras - Sistema de Criptografia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-lock"></i> Sistema de Criptografia
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Início</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cesar">César</a>
+                    </li>
+                    <li class="nav-item">
+                            <a class="nav-link" href="/otp">OTP</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/hill">Hill</a>
+                        </li>
+                        <li class="nav-item">
+                        <a class="nav-link" href="/vigenere">Vigenère</a>
+                    </li>
+                    <!-- Removido: RSA -->
+                    </li>
+                <p class="lead">Veja as diferenças entre os cinco métodos de criptografia</p>
+                        <a class="nav-link active" href="/comparacao">Comparação</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+                                    <th><i class="fas fa-random"></i> OTP</th>
+                                    <th><i class="fas fa-calculator"></i> Hill</th>
+    <div class="container my-5">
+        <div class="page-header text-center mb-5">
+            <h1><i class="fas fa-balance-scale"></i> Comparação de Cifras</h1>
+            <p class="lead">Veja as diferenças entre os três métodos de criptografia</p>
+        </div>
+
+        <!-- Teste Interativo -->
+        <div class="card mb-5">
+                                    <td>1882</td>
+                                    <td>1929</td>
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-flask"></i> Teste Comparativo</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="textoComparacao" class="form-label">Digite um texto para comparar:</label>
+                                    <td>Simétrica (aleatória)</td>
+                                    <td>Simétrica (matriz)</td>
+                    <input type="text" class="form-control" id="textoComparacao" value="HELLO WORLD" placeholder="Digite seu texto...">
+                </div>
+                <button class="btn btn-primary btn-lg" onclick="compararTodas()">
+                    <i class="fas fa-play"></i> Comparar Todas as Cifras
+                </button>
+                                    <td><span class="badge bg-warning text-dark">Baixa ⭐⭐</span></td>
+                                    <td><span class="badge bg-success">Inquebrável ⭐⭐⭐⭐⭐</span></td>
+                                    <td><span class="badge bg-warning text-dark">Média ⭐⭐⭐</span></td>
+            </div>
+        </div>
+
+        <!-- Tabela Comparativa -->
+        <div class="card mb-5">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Tabela Comparativa</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Característica</th>
+                                <th><i class="fas fa-scroll"></i> César</th>
+                                <th><i class="fas fa-key"></i> Vigenère</th>
+                                <th><i class="fas fa-random"></i> OTP</th>
+                                <th><i class="fas fa-calculator"></i> Hill</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Ano de Criação</strong></td>
+                                <td>~50 a.C.</td>
+                                <td>1553</td>
+                                <td>1882</td>
+                                <td>1929</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tipo de Chave</strong></td>
+                                <td>Simétrica (número)</td>
+                                <td>Simétrica (palavra)</td>
+                                <td>Simétrica (aleatória)</td>
+                                <td>Simétrica (matriz)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Segurança</strong></td>
+                                <td><span class="badge bg-danger">Muito Baixa ⭐</span></td>
+                                <td><span class="badge bg-warning text-dark">Baixa ⭐⭐</span></td>
+                                <td><span class="badge bg-success">Inquebrável ⭐⭐⭐⭐⭐</span></td>
+                                <td><span class="badge bg-warning text-dark">Média ⭐⭐⭐</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card mb-5">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Evolução Histórica</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-danger"></div>
+                        <div class="timeline-content">
+                            <h6>~50 a.C. - Cifra de César</h6>
+                            <p>Júlio César usa cifra de substituição simples para comunicações militares. 
+                            Cada letra é deslocada um número fixo de posições.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-warning"></div>
+                        <div class="timeline-content">
+                            <h6>1553 - Cifra de Vigenère</h6>
+                            <p>Giovan Battista Bellaso cria a cifra (atribuída a Vigenère). 
+                            Considerada "indecifrável" por 300 anos! Usa palavra-chave para múltiplas substituições.</p>
+                        </div>
+                    </div>
+                    <!-- Removido: Timeline RSA -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Aplicações Práticas -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0">César Hoje</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Educação</li>
+                            <li><i class="fas fa-check text-success"></i> Puzzles/Jogos</li>
+                            <li><i class="fas fa-check text-success"></i> ROT13 (fóruns)</li>
+                            <li><i class="fas fa-times text-danger"></i> Segurança real</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">Vigenère Hoje</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Ensino de criptografia</li>
+                            <li><i class="fas fa-check text-success"></i> Entender polialfabética</li>
+                            <li><i class="fas fa-check text-success"></i> Base para cifras modernas</li>
+                            <li><i class="fas fa-times text-danger"></i> Produção</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Removido: Card RSA Hoje -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                <i class="fas fa-graduation-cap"></i> Projeto de Introdução à Criptografia - 2025
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/comparacao.js') }}"></script>
+</body>
+</html>
